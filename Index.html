@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+  <meta name="author" content="HeraSoft">
+  <meta name="copyright" content="© 2025 HeraSoft. All rights reserved.">
+  <meta name="description" content="Post.HS - HeraSoft Social Platform. বন্ধু ও পরিবারের সাথে যুক্ত থাকুন।">
+  <meta property="og:site_name" content="Post.HS by HeraSoft">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post.HS - HeraSoft Social Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+<style>
+:root {
+  --primary: #0ea5e9;
+  --primary-dark: #1558b0;
+  --primary-light: #e0f7ff;
+  --bg: #f1f5f9;
+  --white: #ffffff;
+  --text: #1c1e21;
+  --text-secondary: #65676b;
+  --border: #ced0d4;
+  --hover: #f2f2f2;
+  --green: #14b8a6;
+  --red: #fa3e3e;
+  --shadow: 0 1px 2px rgba(0,0,0,0.1);
+  --shadow-md: 0 2px 12px rgba(0,0,0,0.12);
+  --radius: 8px;
+  --navbar-h: 56px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--text);}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;border:none;outline:none;}
+input,textarea{outline:none;font-family:inherit;}
+img{object-fit:cover;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#bcc0c4;border-radius:3px;}
+
+/* AUTH */
+#authScreen{min-height:100vh;background:linear-gradient(135deg,#1877f2 0%,#42b72a 100%);display:flex;align-items:center;justify-content:center;padding:20px;}
+.auth-box{background:var(--white);border-radius:16px;padding:40px;max-width:400px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,0.2);text-align:center;}
+.auth-logo{font-size:2.8rem;font-weight:700;color:var(--primary);margin-bottom:8px;letter-spacing:-1px;}
+.auth-logo span{color:var(--green);}
+.auth-tagline{color:var(--text-secondary);font-size:.95rem;margin-bottom:28px;}
+.auth-divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+.btn-google{width:100%;padding:14px;background:var(--white);border:2px solid var(--border);border-radius:10px;font-size:1rem;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:center;gap:12px;transition:.2s;}
+.btn-google:hover{background:var(--hover);border-color:var(--primary);}
+.btn-google img{width:22px;}
+.auth-footer{margin-top:16px;font-size:.82rem;color:var(--text-secondary);}
+
+/* NAVBAR */
+#navbar{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--navbar-h);background:linear-gradient(135deg,#0ea5e9 0%,#0891b2 50%,#14b8a6 100%);box-shadow:0 2px 16px rgba(14,165,233,.35);display:flex;align-items:center;padding:0 16px;gap:8px;}
+.nav-logo{font-size:1.7rem;font-weight:700;color:var(--primary);min-width:120px;letter-spacing:-1px;cursor:pointer;}
+.nav-logo span{color:var(--green);}
+.nav-search{flex:1;max-width:240px;background:var(--bg);border-radius:50px;display:flex;align-items:center;gap:8px;padding:8px 14px;position:relative;}
+.nav-search input{background:transparent;border:none;color:#fff;font-size:.9rem;width:100%;color:var(--text);}
+.nav-search input::placeholder{color:var(--text-secondary);}
+.nav-tabs{flex:1;display:flex;justify-content:center;gap:4px;}
+.nav-tab{padding:8px 24px;border-radius:8px;background:transparent;color:var(--text-secondary);font-size:1.3rem;transition:.15s;position:relative;}
+.nav-tab:hover{background:var(--hover);color:var(--primary);}
+.nav-tab.active{color:var(--primary);}
+.nav-tab.active::after{content:'';position:absolute;bottom:-10px;left:0;right:0;height:3px;background:var(--primary);border-radius:2px;}
+.nav-actions{display:flex;align-items:center;gap:8px;}
+.nav-icon-btn{width:40px;height:40px;border-radius:50%;background:var(--bg);color:var(--text);font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:.15s;position:relative;}
+.nav-icon-btn:hover{background:rgba(255,255,255,.3);}
+.badge{position:absolute;top:0;right:0;background:var(--red);color:#fff;font-size:.6rem;font-weight:700;min-width:16px;height:16px;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--white);}
+.nav-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;cursor:pointer;border:2px solid transparent;transition:.15s;}
+.nav-avatar:hover{border-color:var(--primary);}
+
+/* SEARCH RESULTS DROPDOWN */
+.search-results{position:absolute;top:calc(100% + 8px);left:-20px;right:-20px;background:var(--white);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.15);z-index:300;max-height:400px;overflow-y:auto;display:none;min-width:280px;}
+.search-results.show{display:block;}
+.search-result-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:.15s;}
+.search-result-item:hover{background:var(--hover);}
+.search-result-item img{width:40px;height:40px;border-radius:50%;flex-shrink:0;}
+.search-result-info{flex:1;}
+.search-result-name{font-weight:600;font-size:.93rem;}
+.search-result-sub{font-size:.8rem;color:var(--text-secondary);}
+
+/* LAYOUT */
+#mainApp{display:none;padding-top:var(--navbar-h);}
+.main-grid{display:grid;grid-template-columns:360px 1fr 360px;gap:16px;max-width:1320px;margin:0 auto;padding:16px;}
+@media(max-width:1200px){.main-grid{grid-template-columns:280px 1fr;}.right-col{display:none;}}
+@media(max-width:768px){.main-grid{grid-template-columns:1fr;}.left-col{display:none;}}
+
+/* LEFT SIDEBAR */
+.left-col{position:sticky;top:72px;height:calc(100vh - 88px);overflow-y:auto;}
+.menu-item{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:var(--radius);font-size:.95rem;font-weight:500;cursor:pointer;transition:.15s;}
+.menu-item:hover{background:var(--hover);}
+.menu-item .mi-icon{width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.menu-divider{border:none;border-top:1px solid var(--border);margin:8px 0;}
+.left-user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--radius);cursor:pointer;}
+.left-user:hover{background:var(--hover);}
+.left-user img{width:36px;height:36px;border-radius:50%;}
+.left-user span{font-weight:600;font-size:.95rem;}
+
+/* FEED */
+.center-col{max-width:680px;margin:0 auto;width:100%;}
+
+/* CREATE POST */
+.create-post{background:var(--white);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow);}
+.cp-top{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.cp-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;}
+.cp-input{flex:1;background:var(--bg);border-radius:50px;border:none;padding:10px 16px;font-size:.95rem;cursor:pointer;text-align:left;color:var(--text-secondary);font-family:inherit;}
+.cp-input:hover{background:#e4e6e9;}
+.cp-divider{border:none;border-top:1px solid var(--border);margin-bottom:8px;}
+.cp-actions{display:flex;gap:4px;}
+.cp-action{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:var(--radius);cursor:pointer;font-size:.9rem;font-weight:600;color:var(--text-secondary);transition:.15s;}
+.cp-action:hover{background:var(--hover);}
+.cp-action i{font-size:1.1rem;}
+
+/* POST CARD */
+.post-card{background:var(--white);border-radius:16px;margin-bottom:14px;box-shadow:0 1px 6px rgba(14,165,233,.08);border:1px solid #e0f7ff;animation:fadeInUp .3s ease;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.post-header{display:flex;align-items:center;padding:12px 16px;gap:10px;}
+.post-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;cursor:pointer;}
+.post-meta{flex:1;}
+.post-author{font-weight:600;font-size:.95rem;cursor:pointer;}
+.post-author:hover{text-decoration:underline;}
+.post-time{font-size:.8rem;color:var(--text-secondary);}
+.post-menu{color:var(--text-secondary);font-size:1.2rem;padding:4px 8px;border-radius:var(--radius);cursor:pointer;position:relative;}
+.post-menu:hover{background:var(--hover);}
+.post-menu-dropdown{position:absolute;right:0;top:100%;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-md);min-width:200px;z-index:100;display:none;}
+.post-menu-dropdown.show{display:block;}
+.post-menu-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-size:.9rem;}
+.post-menu-item:hover{background:var(--hover);}
+.post-text{padding:0 16px 12px;font-size:.95rem;line-height:1.5;white-space:pre-wrap;}
+.post-image{width:100%;max-height:500px;object-fit:cover;display:block;cursor:pointer;}
+.post-stats{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;font-size:.88rem;color:var(--text-secondary);}
+.post-stats-likes{display:flex;align-items:center;gap:4px;cursor:pointer;}
+.post-stats-likes:hover{text-decoration:underline;}
+.like-emojis{display:flex;gap:1px;}
+.like-emoji{font-size:1rem;}
+.post-actions-bar{display:flex;border-top:1px solid var(--border);margin:0 16px;padding:4px 0;}
+.pa-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:var(--radius);cursor:pointer;font-size:.9rem;font-weight:600;color:var(--text-secondary);transition:.15s;background:transparent;position:relative;}
+.pa-btn:hover{background:var(--hover);}
+.pa-btn.liked{color:var(--primary);}
+.pa-btn i{font-size:1.1rem;}
+.post-comments{padding:8px 16px;}
+.comment-item{display:flex;gap:8px;margin-bottom:8px;}
+.comment-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;cursor:pointer;}
+.comment-bubble{background:var(--bg);border-radius:18px;padding:8px 12px;flex:1;}
+.comment-author{font-weight:600;font-size:.85rem;cursor:pointer;}
+.comment-author:hover{text-decoration:underline;}
+.comment-text{font-size:.88rem;}
+.comment-actions{display:flex;gap:12px;margin-top:4px;font-size:.78rem;color:var(--text-secondary);}
+.comment-action-btn{cursor:pointer;font-weight:600;}
+.comment-action-btn:hover{text-decoration:underline;}
+.comment-input-row{display:flex;gap:8px;align-items:center;padding:8px 16px;}
+.comment-input{flex:1;background:var(--bg);border:none;border-radius:50px;padding:8px 14px;font-size:.9rem;font-family:inherit;}
+.comment-input:focus{box-shadow:0 0 0 2px var(--primary);}
+.comment-send{color:var(--primary);font-size:1.1rem;cursor:pointer;padding:4px;}
+
+/* REACTIONS */
+.reaction-picker{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--white);border-radius:50px;padding:6px 10px;box-shadow:var(--shadow-md);display:none;gap:6px;align-items:center;white-space:nowrap;z-index:50;}
+.reaction-picker.show{display:flex;}
+.reaction-emoji{font-size:1.6rem;cursor:pointer;transition:.2s;line-height:1;}
+.reaction-emoji:hover{transform:scale(1.4) translateY(-4px);}
+
+/* STORIES */
+
+
+.story-card{min-width:112px;height:200px;border-radius:12px;position:relative;overflow:hidden;cursor:pointer;flex-shrink:0;background:var(--bg);}
+.story-card img{width:100%;height:100%;object-fit:cover;}
+.story-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 50%);}
+.story-label{position:absolute;bottom:8px;left:8px;right:8px;color:#fff;font-weight:600;font-size:.78rem;z-index:1;}
+.story-avatar-ring{position:absolute;top:8px;left:8px;z-index:1;width:36px;height:36px;border-radius:50%;border:3px solid var(--primary);overflow:hidden;}
+.story-avatar-ring img{width:100%;height:100%;}
+
+
+
+
+
+/* RIGHT SIDEBAR */
+.right-col{position:sticky;top:72px;height:calc(100vh - 88px);overflow-y:auto;}
+.widget-title{font-size:1rem;font-weight:700;color:var(--text-secondary);margin-bottom:8px;}
+.friend-item{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:var(--radius);cursor:pointer;}
+.friend-item:hover{background:var(--hover);}
+.friend-item img{width:36px;height:36px;border-radius:50%;}
+.friend-name{font-size:.93rem;font-weight:500;flex:1;}
+.online-dot{width:10px;height:10px;border-radius:50%;background:#42b72a;border:2px solid var(--white);}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--white);border-radius:var(--radius);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-md);animation:modalIn .2s ease;}
+@keyframes modalIn{from{transform:scale(.95);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-header{display:flex;align-items:center;padding:16px;border-bottom:1px solid var(--border);}
+.modal-title{flex:1;text-align:center;font-weight:700;font-size:1.1rem;}
+.modal-close{width:36px;height:36px;border-radius:50%;background:var(--bg);color:var(--text);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.modal-close:hover{background:var(--border);}
+.modal-body{padding:16px;}
+.post-textarea{width:100%;border:none;resize:none;font-size:1.1rem;font-family:inherit;min-height:120px;color:var(--text);}
+.post-image-preview{width:100%;border-radius:var(--radius);margin-top:8px;max-height:300px;}
+.modal-footer{padding:12px 16px;border-top:1px solid var(--border);}
+.btn-post{width:100%;padding:10px;border-radius:var(--radius);background:var(--primary);color:#fff;font-size:1rem;font-weight:600;font-family:inherit;transition:.15s;}
+.btn-post:hover{background:var(--primary-dark);}
+.btn-post:disabled{background:var(--border);color:var(--text-secondary);cursor:not-allowed;}
+.post-options-bar{display:flex;align-items:center;gap:8px;padding:8px;background:var(--white);border-radius:var(--radius);border:1px solid var(--border);margin-top:12px;}
+.post-options-bar label{font-size:.88rem;color:var(--text-secondary);font-weight:500;display:flex;align-items:center;gap:6px;cursor:pointer;}
+.post-options-bar i{font-size:1.1rem;}
+.fa-images{color:#45bd62;}
+.fa-video{color:#f02849;}
+.fa-face-smile{color:#f7b928;}
+
+/* PROFILE DROPDOWN */
+.profile-dropdown{position:absolute;top:60px;right:16px;z-index:1500;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-md);min-width:300px;display:none;padding:8px;animation:fadeIn .15s ease;}
+.profile-dropdown.show{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+.pd-user{display:flex;align-items:center;gap:12px;padding:8px;border-radius:var(--radius);margin-bottom:8px;}
+.pd-user img{width:56px;height:56px;border-radius:50%;}
+.pd-user-info h4{font-size:1rem;font-weight:700;}
+.pd-user-info span{font-size:.82rem;color:var(--text-secondary);}
+.pd-divider{border:none;border-top:1px solid var(--border);margin:6px 0;}
+.pd-item{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:var(--radius);cursor:pointer;font-size:.93rem;}
+.pd-item:hover{background:var(--hover);}
+.pd-item-icon{width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+
+/* NOTIFICATIONS PANEL */
+.notif-panel{position:absolute;top:60px;right:60px;z-index:1500;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-md);width:360px;display:none;max-height:480px;overflow-y:auto;animation:fadeIn .15s ease;}
+.notif-panel.show{display:block;}
+.notif-header{padding:16px;font-size:1.2rem;font-weight:700;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.notif-mark-all{font-size:.82rem;color:var(--primary);cursor:pointer;font-weight:500;}
+.notif-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:.15s;}
+.notif-item:hover{background:var(--hover);}
+.notif-item img{width:56px;height:56px;border-radius:50%;flex-shrink:0;}
+.notif-text{font-size:.9rem;line-height:1.4;flex:1;}
+.notif-text strong{font-weight:600;}
+.notif-time{font-size:.78rem;color:var(--primary);margin-top:2px;}
+.notif-item.unread{background:var(--primary-light);}
+.notif-dot{width:10px;height:10px;border-radius:50%;background:var(--primary);flex-shrink:0;}
+
+/* CHAT PANEL */
+.chat-panel{position:fixed;bottom:0;right:20px;z-index:1500;width:320px;background:var(--white);border-radius:12px 12px 0 0;box-shadow:var(--shadow-md);display:none;}
+.chat-panel.show{display:block;}
+.chat-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--primary);border-radius:12px 12px 0 0;color:#fff;cursor:pointer;}
+.chat-header img{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.5);}
+.chat-header h4{flex:1;font-size:.95rem;}
+.chat-header-actions{display:flex;gap:10px;}
+.chat-header-actions i{cursor:pointer;font-size:1rem;}
+.chat-minimize{font-size:1.1rem;}
+.chat-messages{height:280px;overflow-y:auto;padding:10px;background:#f0f2f5;}
+.chat-msg{display:flex;gap:6px;margin-bottom:8px;}
+.chat-msg.mine{flex-direction:row-reverse;}
+.chat-msg img{width:28px;height:28px;border-radius:50%;flex-shrink:0;align-self:flex-end;}
+.chat-bubble{background:var(--white);padding:8px 12px;border-radius:18px;font-size:.88rem;max-width:200px;}
+.chat-msg.mine .chat-bubble{background:var(--primary);color:#fff;}
+.chat-footer{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border);}
+.chat-input{flex:1;border:none;background:var(--bg);border-radius:50px;padding:8px 12px;font-size:.9rem;font-family:inherit;}
+.chat-send{color:var(--primary);font-size:1.1rem;cursor:pointer;}
+.chat-typing{font-size:.78rem;color:var(--text-secondary);padding:4px 12px;font-style:italic;}
+
+/* FRIEND REQUESTS */
+.friend-req-card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow);}
+.freq-header{font-size:1.3rem;font-weight:700;margin-bottom:12px;}
+.freq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+.freq-item{background:var(--white);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.1);transition:.15s;} .freq-item:hover{box-shadow:0 4px 12px rgba(0,0,0,.12);}
+.freq-item img{width:100%;height:120px;object-fit:cover;}
+.freq-item-info{padding:8px;}
+.freq-item-name{font-weight:600;font-size:.9rem;margin-bottom:6px;}
+.freq-item-mutual{font-size:.8rem;color:var(--text-secondary);margin-bottom:8px;}
+.freq-btns{display:flex;gap:6px;}
+.btn-confirm{flex:1;padding:6px;border-radius:6px;background:var(--primary);color:#fff;font-size:.85rem;font-weight:600;font-family:inherit;}
+.btn-confirm:hover{background:var(--primary-dark);}
+.btn-delete{flex:1;padding:6px;border-radius:6px;background:#e4e6e9;color:var(--text);font-size:.85rem;font-weight:600;font-family:inherit;}
+.btn-delete:hover{background:#ccd0d5;}
+
+/* PEOPLE YOU MAY KNOW */
+.pymk-card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow);}
+.pymk-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.pymk-item:last-child{border-bottom:none;}
+.pymk-item img{width:50px;height:50px;border-radius:50%;}
+.pymk-info{flex:1;}
+.pymk-name{font-weight:600;font-size:.93rem;cursor:pointer;}
+.pymk-name:hover{text-decoration:underline;}
+.pymk-mutual{font-size:.8rem;color:var(--text-secondary);}
+.btn-add-friend{padding:6px 14px;border-radius:6px;background:var(--primary-light);color:var(--primary);font-size:.85rem;font-weight:700;font-family:inherit;}
+.btn-add-friend:hover{background:#dce8fb;}
+.btn-add-friend.sent{background:#e4e6e9;color:var(--text-secondary);}
+
+/* PROFILE PAGE */
+#profilePage{display:none;padding-top:var(--navbar-h);}
+.profile-cover{width:100%;height:300px;background:linear-gradient(135deg,#667eea,#764ba2);position:relative;cursor:pointer;}
+.profile-cover img{width:100%;height:100%;object-fit:cover;}
+.profile-cover-edit{position:absolute;bottom:16px;right:16px;background:rgba(0,0,0,.5);color:#fff;padding:8px 14px;border-radius:8px;font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.profile-main{max-width:1000px;margin:0 auto;padding:0 16px;}
+.profile-info{background:var(--white);border-radius:0 0 var(--radius) var(--radius);padding:0 16px 16px;box-shadow:var(--shadow);margin-bottom:16px;position:relative;}
+.profile-avatar-wrap{position:relative;display:inline-block;margin-top:-60px;margin-left:16px;}
+.profile-avatar{width:168px;height:168px;border-radius:50%;border:4px solid var(--white);object-fit:cover;}
+.profile-avatar-edit{position:absolute;bottom:8px;right:8px;width:32px;height:32px;border-radius:50%;background:#e4e6e9;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;}
+.profile-details{padding:8px 16px;}
+.profile-name{font-size:1.75rem;font-weight:700;}
+.profile-bio{color:var(--text-secondary);font-size:.95rem;margin:4px 0 12px;}
+.profile-stats{display:flex;gap:16px;margin-bottom:12px;}
+.profile-stat{font-size:.9rem;color:var(--text-secondary);}
+.profile-stat strong{color:var(--text);font-weight:700;}
+.profile-actions{display:flex;gap:8px;}
+.btn-edit-profile{padding:8px 16px;border-radius:8px;background:#e4e6e9;color:var(--text);font-size:.93rem;font-weight:700;font-family:inherit;display:flex;align-items:center;gap:6px;}
+.btn-edit-profile:hover{background:#ccd0d5;}
+.btn-message{padding:8px 16px;border-radius:8px;background:var(--primary);color:#fff;font-size:.93rem;font-weight:700;font-family:inherit;display:flex;align-items:center;gap:6px;}
+.btn-message:hover{background:var(--primary-dark);}
+.profile-tabs{display:flex;gap:4px;border-top:1px solid var(--border);padding-top:8px;margin-top:8px;}
+.profile-tab{padding:10px 16px;border-radius:var(--radius);font-size:.95rem;font-weight:600;cursor:pointer;color:var(--text-secondary);}
+.profile-tab:hover{background:var(--hover);}
+.profile-tab.active{color:var(--primary);border-bottom:3px solid var(--primary);}
+.profile-grid{display:grid;grid-template-columns:360px 1fr;gap:16px;max-width:1000px;margin:0 auto;padding:0 16px 16px;}
+@media(max-width:768px){.profile-grid{grid-template-columns:1fr;}}
+.profile-about-card{background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px;}
+.profile-about-card h3{font-size:1.1rem;font-weight:700;margin-bottom:12px;}
+.profile-about-item{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.93rem;}
+.profile-about-item i{color:var(--text-secondary);width:20px;text-align:center;}
+.profile-photos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px;}
+.profile-photo-thumb{aspect-ratio:1;overflow:hidden;border-radius:4px;cursor:pointer;}
+.profile-photo-thumb img{width:100%;height:100%;object-fit:cover;transition:.2s;}
+.profile-photo-thumb img:hover{opacity:.9;}
+
+/* STORY VIEWER */
+#storyViewer{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:3000;display:none;align-items:center;justify-content:center;flex-direction:column;}
+#storyViewer.show{display:flex;}
+.story-viewer-header{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:100%;max-width:400px;padding:0 16px;}
+.story-progress-bars{display:flex;gap:4px;margin-bottom:12px;}
+.story-progress-bar{flex:1;height:3px;background:rgba(255,255,255,.4);border-radius:2px;overflow:hidden;}
+.story-progress-fill{height:100%;background:#fff;border-radius:2px;transition:width linear;}
+.story-user-info{display:flex;align-items:center;gap:10px;color:#fff;}
+.story-user-info img{width:36px;height:36px;border-radius:50%;border:2px solid var(--primary);}
+.story-user-info span{font-weight:600;font-size:.93rem;}
+.story-user-time{font-size:.8rem;opacity:.8;}
+.story-close{position:absolute;top:16px;right:16px;color:#fff;font-size:1.5rem;cursor:pointer;}
+.story-content{max-width:400px;width:100%;max-height:80vh;border-radius:12px;overflow:hidden;}
+.story-content img{width:100%;height:100%;object-fit:cover;}
+.story-text-content{width:100%;max-width:400px;min-height:400px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:32px;font-size:1.5rem;font-weight:700;color:#fff;text-align:center;}
+.story-nav-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.2);color:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;}
+.story-nav-btn.prev{left:16px;}
+.story-nav-btn.next{right:16px;}
+.story-reply{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:100%;max-width:400px;padding:0 16px;}
+.story-reply input{width:100%;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:50px;padding:10px 16px;color:#fff;font-size:.93rem;font-family:inherit;}
+.story-reply input::placeholder{color:rgba(255,255,255,.6);}
+
+/* IMAGE LIGHTBOX */
+#imageLightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:3000;display:none;align-items:center;justify-content:center;}
+#imageLightbox.show{display:flex;}
+#lightboxImg{max-width:90vw;max-height:90vh;border-radius:8px;}
+.lightbox-close{position:absolute;top:16px;right:16px;color:#fff;font-size:1.5rem;cursor:pointer;background:rgba(0,0,0,.5);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+
+/* VIDEO CALL */
+.video-call-overlay{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:3000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.video-call-overlay.show{display:flex;}
+.vc-videos{display:flex;gap:16px;}
+#localVideo,#remoteVideo{width:400px;height:300px;background:#222;border-radius:12px;object-fit:cover;}
+.vc-label{color:rgba(255,255,255,.7);font-size:.8rem;text-align:center;margin-top:4px;}
+.vc-controls{display:flex;gap:12px;}
+.vc-btn{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:1.2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;}
+.vc-btn:hover{background:rgba(255,255,255,.3);}
+.vc-btn.end{background:var(--red);}
+.vc-btn.end:hover{background:#d42b2b;}
+.vc-status{color:rgba(255,255,255,.8);font-size:.95rem;}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;}
+.toast{background:#323232;color:#fff;padding:12px 20px;border-radius:8px;font-size:.9rem;box-shadow:var(--shadow-md);animation:slideUp .3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* LOADER */
+.loader{text-align:center;padding:32px;color:var(--text-secondary);}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* MOBILE BOTTOM NAV */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:linear-gradient(135deg,#0c4a6e,#0ea5e9);border-top:none;z-index:1000;padding:8px 0;box-shadow:0 -4px 16px rgba(14,165,233,.25);}
+.mobile-nav-items{display:flex;justify-content:space-around;}
+.mobile-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px;cursor:pointer;color:rgba(255,255,255,.7);position:relative;}
+.mobile-nav-item.active{color:#fff;}
+.mobile-nav-item i{font-size:1.3rem;}
+.mobile-nav-item span{font-size:.65rem;}
+@media(max-width:768px){.mobile-nav{display:block;}.main-grid{padding-bottom:70px;}.nav-tabs{display:none;}.nav-search{max-width:140px;}}
+
+/* EDIT PROFILE MODAL */
+.edit-input{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:.95rem;font-family:inherit;margin-bottom:12px;}
+.edit-input:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-light);}
+.edit-label{font-size:.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:4px;display:block;}
+
+/* SHARE MODAL */
+.share-option{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius);cursor:pointer;}
+.share-option:hover{background:var(--hover);}
+.share-icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.share-option-name{font-weight:600;font-size:.93rem;}
+
+/* FRIENDS PAGE */
+.friends-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+.friend-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.friend-card img{width:100%;height:150px;object-fit:cover;}
+.friend-card-info{padding:10px;}
+.friend-card-name{font-weight:600;font-size:.93rem;margin-bottom:8px;cursor:pointer;}
+.friend-card-name:hover{text-decoration:underline;}
+
+/* TABS CONTENT */
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+@media(max-width:600px){
+  #localVideo,#remoteVideo{width:160px;height:120px;}
+  .freq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+  .profile-avatar{width:100px;height:100px;}
+  .profile-name{font-size:1.3rem;}
+}
+
+@media(max-width:768px){
+  #msgLayout{grid-template-columns:1fr!important;}
+  #msgChatBox { bottom: 0; overflow: hidden; }
+#msgChatBox > div:last-child { flex-shrink: 0 !important; position: relative; z-index: 1; }
+#msgBubbles { flex: 1; overflow-y: auto; min-height: 0; padding-bottom: 8px; }
+}
+
+
+/* Messages page layout fix */
+#messagesPage { box-sizing: border-box; }
+#msgBubbles { flex: 1; overflow-y: auto; min-height: 0; }
+
+
+@media(max-width:768px){
+  #msgLayout { grid-template-columns: 1fr !important; }
+  #msgChatArea { display: none; }
+}
+
+
+/* Eye comfort - soft background tones */
+body { background: #f1f5f9; }
+.post-card { background: #ffffff; }
+.create-post { background: #ffffff; }
+#navbar { /* already gradient */ }
+/* Soft scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #0ea5e9; border-radius: 10px; }
+/* Smooth transitions everywhere */
+* { transition: background .15s, color .15s, border-color .15s; }
+img { transition: none !important; }
+
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">post<span>.com</span></div>
+    <div class="auth-tagline">HeraSoft — আপনার নিজস্ব সোশ্যাল প্ল্যাটফর্ম</div>
+    <p style="font-size:.95rem;color:var(--text-secondary);margin-bottom:24px;line-height:1.6;">Post.HS-এ আপনার মুহূর্ত শেয়ার করুন, বন্ধুদের সাথে যুক্ত থাকুন।</p>
+    <button class="btn-google" onclick="loginWithGoogle()">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+      Google দিয়ে লগইন করুন
+    </button>
+    <hr class="auth-divider">
+    <div class="auth-footer">লগইন করে আপনি আমাদের <a href="#" style="color:var(--primary)">শর্তাবলী</a> ও <a href="#" style="color:var(--primary)">গোপনীয়তা নীতি</a>তে সম্মত হচ্ছেন।</div>
+    <div style="margin-top:12px;font-size:.8rem;color:var(--text-secondary)">© 2025 HeraSoft • Post.HS — সর্বস্বত্ব সংরক্ষিত</div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar" style="display:none">
+  <div class="nav-logo" onclick="showMainApp()">post<span>.com</span></div>
+  <div class="nav-search">
+    <i class="fas fa-search" style="color:var(--text-secondary)"></i>
+    <input type="text" placeholder="মানুষ খুঁজুন..." id="searchInput" oninput="handleSearch(this.value)" onfocus="showSearchResults()" autocomplete="off">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tabHome" onclick="switchTab('feed',this)" title="হোম"><i class="fas fa-home"></i></button>
+    <button class="nav-tab" id="tabFriends" onclick="switchTab('friends',this)" title="বন্ধুরা"><i class="fas fa-user-friends"></i></button>
+    <button class="nav-tab" onclick="openMsgPage()" title="বার্তা"><i class="fas fa-comment-dots"></i></button>
+    <button class="nav-tab" onclick="toggleNotif()" title="নোটিফিকেশন" style="position:relative"><i class="fas fa-bell"></i></button>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn" onclick="toggleNotif()" title="বিজ্ঞপ্তি"><i class="fas fa-bell"></i><span class="badge" id="notifBadge" style="display:none">0</span></button>
+    <button class="nav-icon-btn" onclick="toggleFriendReqs()" title="বন্ধু অনুরোধ"><i class="fas fa-user-plus"></i><span class="badge" id="freqBadge" style="display:none">0</span></button>
+    <button class="nav-icon-btn" onclick="openMsgPage()" title="বার্তা" style="position:relative"><i class="fas fa-comment-dots"></i><span class="badge" id="msgBadge" style="display:none">0</span></button>
+    <img id="navAvatar" class="nav-avatar" src="" alt="avatar" onclick="toggleProfile()">
+  </div>
+</nav>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-header">বিজ্ঞপ্তি <span class="notif-mark-all" onclick="markAllRead()">সব পড়া হয়েছে</span></div>
+  <div id="notifList"></div>
+</div>
+
+<!-- FRIEND REQUESTS PANEL -->
+<div class="notif-panel" id="freqPanel" style="right:60px;max-height:70vh;overflow-y:auto;">
+  <div class="notif-header">বন্ধু অনুরোধ</div>
+  <div id="freqList" style="padding:8px"></div>
+</div>
+
+<!-- PROFILE DROPDOWN -->
+<div class="profile-dropdown" id="profileDropdown">
+  <div class="pd-user" onclick="viewProfile(currentUser?.uid)" style="cursor:pointer">
+    <img id="pdAvatar" src="" alt="">
+    <div class="pd-user-info">
+      <h4 id="pdName"></h4>
+      <span id="pdEmail"></span>
+    </div>
+  </div>
+  <div class="pd-divider"></div>
+  <div class="pd-item" onclick="viewProfile(currentUser?.uid)"><div class="pd-item-icon"><i class="fas fa-user"></i></div><span>প্রোফাইল দেখুন</span></div>
+  <div class="pd-item" onclick="openEditProfile()"><div class="pd-item-icon"><i class="fas fa-edit"></i></div><span>প্রোফাইল সম্পাদনা</span></div>
+  <div class="pd-item"><div class="pd-item-icon"><i class="fas fa-cog"></i></div><span>সেটিংস ও গোপনীয়তা</span></div>
+  <div class="pd-item"><div class="pd-item-icon"><i class="fas fa-question-circle"></i></div><span>সাহায্য ও সহায়তা</span></div>
+  <div class="pd-item"><div class="pd-item-icon"><i class="fas fa-moon"></i></div><span>ডার্ক মোড</span><label style="margin-left:auto"><input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)"></label></div>
+  <div class="pd-divider"></div>
+  <div class="pd-item" onclick="logout()"><div class="pd-item-icon"><i class="fas fa-sign-out-alt"></i></div><span>লগআউট</span></div>
+</div>
+
+<!-- MAIN APP (FEED) -->
+<div id="mainApp">
+  <div class="main-grid">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="left-col">
+      <div class="left-user" id="leftUser" onclick="viewProfile(currentUser?.uid)">
+        <img id="leftAvatar" src="" alt="">
+        <span id="leftName"></span>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" onclick="switchTab('friends',document.getElementById('tabFriends'))"><div class="mi-icon" style="background:#e7f3ff;color:var(--primary)"><i class="fas fa-user-friends"></i></div><span>বন্ধুরা</span></div>
+      <div class="menu-divider"></div>
+      <div style="padding:8px;font-size:.82rem;color:var(--text-secondary)">গোপনীয়তা · শর্তাবলী<br><strong style="color:var(--primary)">© 2025 HeraSoft</strong><br>Post.HS — সর্বস্বত্ব সংরক্ষিত</div>
+    </div>
+
+    <!-- CENTER FEED -->
+    <div class="center-col" id="centerCol">
+      <!-- Tab contents -->
+      <div id="feedTab" class="tab-content active">
+        <!-- Create Post -->
+        <div class="create-post">
+          <div class="cp-top">
+            <img id="cpAvatar" class="cp-avatar" src="" alt="" onclick="viewProfile(currentUser?.uid)" style="cursor:pointer">
+            <button class="cp-input" onclick="openPostModal()">আপনার মনে কী আছে, <span id="cpName"></span>?</button>
+          </div>
+          <div class="cp-divider"></div>
+          <div class="cp-actions">
+            <div class="cp-action" onclick="openPostModal('photo')"><i class="fas fa-images" style="color:#45bd62"></i> ছবি/ভিডিও</div>
+            <div class="cp-action" onclick="openPostModal('feeling')"><i class="fas fa-face-smile" style="color:#f7b928"></i> অনুভূতি</div>
+            <div class="cp-action" onclick="openPostModal('checkin')"><i class="fas fa-map-marker-alt" style="color:#f02849"></i> চেক-ইন</div>
+          </div>
+        </div>
+
+        <!-- Feed -->
+        <div id="feedContainer">
+          <div class="loader"><div class="spinner"></div>পোস্ট লোড হচ্ছে...</div>
+        </div>
+      </div>
+
+      <!-- Friends Tab -->
+      <div id="friendsTab" class="tab-content">
+        <div id="friendsContent"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="right-col">
+      <div class="widget-title">স্পনসরড</div>
+      <div style="background:var(--white);border-radius:var(--radius);padding:12px;margin-bottom:16px;box-shadow:var(--shadow);cursor:pointer" onclick="showToast('HeraSoft Technologies')">
+        <div style="background:linear-gradient(135deg,#667eea,#764ba2);height:100px;border-radius:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;font-weight:700">HS</div>
+        <div style="font-weight:600;font-size:.9rem;">HeraSoft Technologies</div>
+        <div style="font-size:.8rem;color:var(--text-secondary);">herasoft.com</div>
+      </div>
+
+      <div class="widget-title" style="margin-top:16px;">পরিচিত মানুষ</div>
+      <div id="pymkWidget"></div>
+
+      <div class="widget-title" style="margin-top:16px;">অনলাইন বন্ধুরা</div>
+      <div id="onlineFriends"></div>
+
+      <div class="widget-title" style="margin-top:16px;">জন্মদিন 🎂</div>
+      <div id="birthdayWidget" style="font-size:.9rem;color:var(--text-secondary);padding:6px 4px;">লোড হচ্ছে...</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div id="profilePage">
+  <div class="profile-cover" id="profileCover">
+    <img id="profileCoverImg" src="" alt="" style="display:none">
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;" id="profileCoverPlaceholder">
+      <div style="background:linear-gradient(135deg,#667eea,#764ba2);width:100%;height:100%;"></div>
+    </div>
+    <div class="profile-cover-edit" id="coverEditBtn" onclick="changeCoverPhoto()"><i class="fas fa-camera"></i> কভার ফটো পরিবর্তন</div>
+  </div>
+  <div class="profile-main">
+    <div class="profile-info">
+      <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div class="profile-avatar-wrap">
+          <img class="profile-avatar" id="profileAvatar" src="" alt="">
+          <div class="profile-avatar-edit" id="avatarEditBtn" onclick="changeAvatar()"><i class="fas fa-camera"></i></div>
+        </div>
+        <div class="profile-details" style="flex:1">
+          <div class="profile-name" id="profilePageName"></div>
+          <div class="profile-bio" id="profilePageBio">আপনার বায়ো যোগ করুন...</div>
+          <div class="profile-stats" id="profileStats"></div>
+          <div class="profile-actions" id="profileActions"></div>
+        </div>
+      </div>
+      <div class="profile-tabs">
+        <div class="profile-tab active" onclick="switchProfileTab('posts',this)">পোস্ট</div>
+        <div class="profile-tab" onclick="switchProfileTab('about',this)">পরিচয়</div>
+        <div class="profile-tab" onclick="switchProfileTab('friends',this)">বন্ধুরা</div>
+        <div class="profile-tab" onclick="switchProfileTab('photos',this)">ছবি</div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div>
+        <div class="profile-about-card" id="profileAboutCard">
+          <h3>পরিচয়</h3>
+          <div id="profileAboutContent"></div>
+        </div>
+        <div class="profile-about-card" id="profilePhotosCard">
+          <h3 style="margin-bottom:8px">ছবি</h3>
+          <div class="profile-photos-grid" id="profilePhotosGrid"></div>
+        </div>
+      </div>
+      <div id="profileFeedContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- POST MODAL -->
+<div class="modal-overlay" id="postModal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closePostModal()"><i class="fas fa-times"></i></button>
+      <div class="modal-title">পোস্ট তৈরি করুন</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <img id="modalAvatar" src="" alt="" style="width:42px;height:42px;border-radius:50%;">
+        <div>
+          <div id="modalName" style="font-weight:700;"></div>
+          <select id="postAudience" style="font-size:.8rem;border:1px solid var(--border);border-radius:6px;padding:2px 6px;">
+            <option value="public">🌐 সবাই</option>
+            <option value="friends">👥 বন্ধুরা</option>
+            <option value="only_me">🔒 শুধু আমি</option>
+          </select>
+        </div>
+      </div>
+      <div id="feelingDisplay" style="display:none;font-size:.9rem;color:var(--text-secondary);margin-bottom:8px;"></div>
+      <textarea class="post-textarea" id="postText" placeholder="আপনার মনে কী আছে?" maxlength="2000"></textarea>
+      <div id="postImageContainer" style="position:relative;display:none">
+        <img id="postImagePreview" class="post-image-preview" alt="">
+        <button onclick="removePostImage()" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:.9rem;display:flex;align-items:center;justify-content:center;"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="post-options-bar">
+        <span style="font-weight:600;font-size:.9rem;flex:1;">আপনার পোস্টে যোগ করুন</span>
+        <label title="ছবি"><i class="fas fa-images fa-lg" style="color:#45bd62;cursor:pointer"></i><input type="file" accept="image/*" style="display:none" id="postImageInput" onchange="previewImage(this)"></label>
+        <i class="fas fa-face-smile fa-lg" style="color:#f7b928;cursor:pointer" title="অনুভূতি" onclick="openFeelingPicker()"></i>
+        <i class="fas fa-map-marker-alt fa-lg" style="color:var(--red);cursor:pointer" title="লোকেশন" onclick="addLocation()"></i>
+        <i class="fas fa-user-tag fa-lg" style="color:var(--primary);cursor:pointer" title="বন্ধুকে ট্যাগ করুন"></i>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-post" id="postBtn" onclick="submitPost()">পোস্ট করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- FEELING PICKER MODAL -->
+<div class="modal-overlay" id="feelingModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <button class="modal-close" onclick="document.getElementById('feelingModal').classList.remove('show')"><i class="fas fa-arrow-left"></i></button>
+      <div class="modal-title">অনুভূতি নির্বাচন করুন</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="modal-body" id="feelingList"></div>
+  </div>
+</div>
+
+<!-- STORY MODAL -->
+<div class="modal-overlay" id="storyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeStoryModal()"><i class="fas fa-times"></i></button>
+      <div class="modal-title">স্টোরি তৈরি করুন</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div onclick="openStoryType('photo')" style="border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:.15s;" onmouseenter="this.style.borderColor='var(--primary)'" onmouseleave="this.style.borderColor='var(--border)'">
+          <i class="fas fa-camera" style="font-size:2rem;color:var(--primary);display:block;margin-bottom:8px"></i>
+          <div style="font-weight:600;font-size:.9rem">ফটো স্টোরি</div>
+        </div>
+        <div onclick="openStoryType('text')" style="border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:.15s;" onmouseenter="this.style.borderColor='var(--primary)'" onmouseleave="this.style.borderColor='var(--border)'">
+          <i class="fas fa-text-height" style="font-size:2rem;color:var(--green);display:block;margin-bottom:8px"></i>
+          <div style="font-weight:600;font-size:.9rem">টেক্সট স্টোরি</div>
+        </div>
+      </div>
+      <input type="file" id="storyImageInput" accept="image/*" style="display:none" onchange="previewStory(this)">
+      <div id="storyTextInput" style="display:none">
+        <textarea id="storyTextContent" placeholder="আপনার স্টোরি লিখুন..." style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:12px;font-size:1rem;font-family:inherit;min-height:100px;resize:none;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;" id="storyBgColors">
+          <div onclick="setStoryBg('#1877f2')" style="width:32px;height:32px;border-radius:50%;background:#1877f2;cursor:pointer;border:2px solid transparent" onmouseenter="this.style.borderColor='#000'" onmouseleave="this.style.borderColor='transparent'"></div>
+          <div onclick="setStoryBg('#e74c3c')" style="width:32px;height:32px;border-radius:50%;background:#e74c3c;cursor:pointer;border:2px solid transparent" onmouseenter="this.style.borderColor='#000'" onmouseleave="this.style.borderColor='transparent'"></div>
+          <div onclick="setStoryBg('#27ae60')" style="width:32px;height:32px;border-radius:50%;background:#27ae60;cursor:pointer;border:2px solid transparent" onmouseenter="this.style.borderColor='#000'" onmouseleave="this.style.borderColor='transparent'"></div>
+          <div onclick="setStoryBg('#f39c12')" style="width:32px;height:32px;border-radius:50%;background:#f39c12;cursor:pointer;border:2px solid transparent" onmouseenter="this.style.borderColor='#000'" onmouseleave="this.style.borderColor='transparent'"></div>
+          <div onclick="setStoryBg('linear-gradient(135deg,#667eea,#764ba2)')" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);cursor:pointer;border:2px solid transparent" onmouseenter="this.style.borderColor='#000'" onmouseleave="this.style.borderColor='transparent'"></div>
+        </div>
+      </div>
+      <img id="storyPreviewImg" style="display:none;width:100%;max-height:300px;object-fit:cover;border-radius:var(--radius);margin-top:8px" alt="">
+    </div>
+    <div class="modal-footer" id="storyModalFooter" style="display:none">
+      <button class="btn-post" onclick="submitStory()">স্টোরি শেয়ার করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="document.getElementById('editProfileModal').classList.remove('show')"><i class="fas fa-times"></i></button>
+      <div class="modal-title">প্রোফাইল সম্পাদনা</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="modal-body">
+      <label class="edit-label">নাম</label>
+      <input class="edit-input" id="editName" placeholder="আপনার নাম">
+      <label class="edit-label">বায়ো</label>
+      <textarea class="edit-input" id="editBio" placeholder="আপনার পরিচয় লিখুন..." style="min-height:80px;resize:vertical;"></textarea>
+      <label class="edit-label">শহর</label>
+      <input class="edit-input" id="editCity" placeholder="আপনার শহর">
+      <label class="edit-label">কর্মস্থল</label>
+      <input class="edit-input" id="editWork" placeholder="কর্মস্থল বা প্রতিষ্ঠান">
+      <label class="edit-label">শিক্ষা</label>
+      <input class="edit-input" id="editEducation" placeholder="বিদ্যালয়/বিশ্ববিদ্যালয়">
+      <label class="edit-label">জন্মতারিখ</label>
+      <input class="edit-input" type="date" id="editBirthday">
+      <label class="edit-label">ওয়েবসাইট</label>
+      <input class="edit-input" id="editWebsite" placeholder="https://...">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-post" onclick="saveProfile()">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <button class="modal-close" onclick="document.getElementById('shareModal').classList.remove('show')"><i class="fas fa-times"></i></button>
+      <div class="modal-title">শেয়ার করুন</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="modal-body">
+      <div class="share-option" onclick="shareToFeed()">
+        <div class="share-icon" style="background:var(--primary-light);color:var(--primary)"><i class="fas fa-share"></i></div>
+        <div><div class="share-option-name">ফিডে শেয়ার</div><div style="font-size:.8rem;color:var(--text-secondary)">আপনার টাইমলাইনে পোস্ট করুন</div></div>
+      </div>
+      <div class="share-option" onclick="copyPostLink()">
+        <div class="share-icon" style="background:#e8f5e9;color:#27ae60"><i class="fas fa-link"></i></div>
+        <div><div class="share-option-name">লিঙ্ক কপি করুন</div><div style="font-size:.8rem;color:var(--text-secondary)">পোস্টের লিঙ্ক কপি করুন</div></div>
+      </div>
+      <div class="share-option" onclick="shareViaMessage()">
+        <div class="share-icon" style="background:#fff3e0;color:#e67e22"><i class="fas fa-comment-dots"></i></div>
+        <div><div class="share-option-name">বার্তায় পাঠান</div><div style="font-size:.8rem;color:var(--text-secondary)">বন্ধুর কাছে পাঠান</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IMAGE LIGHTBOX -->
+<div id="imageLightbox" onclick="closeLightbox()">
+  <div class="lightbox-close"><i class="fas fa-times"></i></div>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- STORY VIEWER -->
+<div id="storyViewer">
+  <div class="story-viewer-header">
+    <div class="story-progress-bars" id="storyProgressBars"></div>
+    <div class="story-user-info">
+      <img id="storyViewerAvatar" src="" alt="">
+      <div>
+        <span id="storyViewerName"></span>
+        <div class="story-user-time" id="storyViewerTime"></div>
+      </div>
+    </div>
+  </div>
+  <div class="story-close" onclick="closeStoryViewer()"><i class="fas fa-times"></i></div>
+  <div id="storyViewerContent"></div>
+  <div class="story-nav-btn prev" onclick="prevStory()"><i class="fas fa-chevron-left"></i></div>
+  <div class="story-nav-btn next" onclick="nextStory()"><i class="fas fa-chevron-right"></i></div>
+  
+</div>
+
+
+<!-- VIDEO CALL -->
+<div class="video-call-overlay" id="videoCallOverlay">
+  <div class="vc-status" id="vcStatus">সংযোগ হচ্ছে...</div>
+  <div class="vc-videos">
+    <div><video id="localVideo" autoplay muted playsinline></video><div class="vc-label">আপনি</div></div>
+    <div><video id="remoteVideo" autoplay playsinline></video><div class="vc-label">রিমোট</div></div>
+  </div>
+  <div class="vc-controls">
+    <div class="vc-btn" id="vcMuteBtn" onclick="toggleMute()"><i class="fas fa-microphone"></i></div>
+    <div class="vc-btn" id="vcCamBtn" onclick="toggleCamera()"><i class="fas fa-video"></i></div>
+    <div class="vc-btn end" onclick="endCall()"><i class="fas fa-phone-slash"></i></div>
+  </div>
+</div>
+
+
+<!-- MESSAGES PAGE -->
+<div id="messagesPage" style="display:none;position:fixed;inset:0;top:var(--navbar-h);z-index:50;background:var(--bg);">
+  <div id="msgLayout" style="display:grid;grid-template-columns:340px 1fr;height:100%;">
+
+    <!-- Thread List -->
+    <div style="background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:1.25rem;font-weight:800;">বার্তা</span>
+          <span onclick="closeMsgPage()" style="cursor:pointer;padding:6px;border-radius:50%;color:var(--text-secondary);transition:.15s;" onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background='transparent'">✕</span>
+        </div>
+        <div style="background:var(--bg);border-radius:50px;display:flex;align-items:center;gap:8px;padding:8px 14px;">
+          <i class="fas fa-search" style="color:var(--text-secondary);font-size:.82rem;"></i>
+          <input id="msgSearch" placeholder="খুঁজুন..." oninput="filterMsgList(this.value)" style="background:transparent;border:none;font-size:.88rem;width:100%;font-family:inherit;color:var(--text);outline:none;">
+        </div>
+      </div>
+      <div id="msgList" style="flex:1;overflow-y:auto;padding:6px 0;">
+        <div style="padding:20px;text-align:center;color:var(--text-secondary);font-size:.9rem;">লোড হচ্ছে...</div>
+      </div>
+    </div>
+
+    <!-- Chat Area (desktop) -->
+    <div id="msgChatArea" style="display:flex;flex-direction:column;height:100%;overflow:hidden;background:var(--bg);">
+      <div id="msgEmpty" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--text-secondary);">
+        <i class="fas fa-comment-dots" style="font-size:4rem;opacity:.2;"></i>
+        <p style="font-weight:700;font-size:1.05rem;">বার্তা পাঠান</p>
+        <p style="font-size:.88rem;">বাম দিক থেকে কাউকে বেছে নিন</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MESSAGES ACTIVE CHAT (fullscreen on mobile, right panel on desktop) -->
+<div id="msgChatBox" style="display:none;position:fixed;z-index:100;background:var(--white);flex-direction:column;overflow:hidden;">
+  <!-- Header -->
+  <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--white);border-bottom:1px solid var(--border);flex-shrink:0;">
+    <span id="msgBackBtn" onclick="closeMsgChat()" style="color:var(--primary);cursor:pointer;padding:4px 10px 4px 0;font-size:1.1rem;"><i class="fas fa-arrow-left"></i></span>
+    <div style="position:relative;">
+      <img id="msgPeerAv" src="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;cursor:pointer;" onclick="viewProfile(msgPeerId)">
+      <div id="msgOnlineDot" style="display:none;position:absolute;bottom:1px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--white);"></div>
+    </div>
+    <div style="flex:1;min-width:0;">
+      <div id="msgPeerName" style="font-weight:700;font-size:.97rem;cursor:pointer;" onclick="viewProfile(msgPeerId)"></div>
+      <div id="msgPeerStatus" style="font-size:.76rem;color:var(--text-secondary);"></div>
+    </div>
+    <div style="display:flex;gap:4px;">
+      <div onclick="showToast('শীঘ্রই আসছে')" style="width:36px;height:36px;border-radius:50%;background:var(--bg);color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;"><i class="fas fa-phone"></i></div>
+      <div onclick="showToast('শীঘ্রই আসছে')" style="width:36px;height:36px;border-radius:50%;background:var(--bg);color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;"><i class="fas fa-video"></i></div>
+    </div>
+  </div>
+  <!-- Messages -->
+  <div id="msgBubbles" style="flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:4px;background:var(--bg);min-height:0;"></div>
+  <!-- Input - always at bottom -->
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--white);border-top:1px solid var(--border);flex-shrink:0;">
+    <i class="fas fa-image" onclick="sendMsgPhoto()" style="color:var(--primary);font-size:1.15rem;cursor:pointer;padding:6px;border-radius:50%;"></i>
+    <input id="msgInput" placeholder="বার্তা লিখুন..." onkeydown="if(event.key==='Enter')sendMsgText()" style="flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:22px;padding:10px 16px;font-size:.9rem;font-family:inherit;color:var(--text);outline:none;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+    <div onclick="sendMsgText()" style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;"><i class="fas fa-paper-plane" style="font-size:.82rem;"></i></div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-nav">
+  <div class="mobile-nav-items">
+    <div class="mobile-nav-item active" onclick="switchTab('feed',null);setMobileActive(this)"><i class="fas fa-home"></i><span>হোম</span></div>
+    <div class="mobile-nav-item" onclick="switchTab('friends',null);setMobileActive(this)"><i class="fas fa-user-friends"></i><span>বন্ধু</span></div>
+    <div class="mobile-nav-item" onclick="openPostModal();"><i class="fas fa-plus-circle" style="font-size:1.8rem;color:var(--primary)"></i><span></span></div>
+    <div class="mobile-nav-item" onclick="toggleNotif();setMobileActive(this)" style="position:relative"><i class="fas fa-bell"></i><span>নোটিফ</span><span id="mobileNotifBadge" style="display:none;position:absolute;top:2px;right:8px;background:#e74c3c;color:#fff;border-radius:50%;width:16px;height:16px;font-size:.6rem;font-weight:700;align-items:center;justify-content:center;">0</span></div>
+    <div class="mobile-nav-item" onclick="viewProfile(currentUser?.uid);setMobileActive(this)"><i class="fas fa-user"></i><span>প্রোফাইল</span></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ======== FIREBASE CONFIG ========
+const firebaseConfig = {
+  apiKey: "AIzaSyC9LCjyg8TLVdFoVig9O7JzYCvKzG9Ra8g",
+  authDomain: "xxxx-96ce6.firebaseapp.com",
+  databaseURL: "https://xxxx-96ce6-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "xxxx-96ce6",
+  storageBucket: "xxxx-96ce6.firebasestorage.app",
+  messagingSenderId: "739849047741",
+  appId: "1:739849047741:web:fcc4249ddd76e0948bb1d4",
+  measurementId: "G-Y54BDF6WSY"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const rtdb = firebase.database();
+// const storage = firebase.storage(); // removed - using base64
+
+// ======== STATE ========
+let currentUser = null;
+let currentProfile = null;
+let chatPartnerId = null;
+let chatUnsub = null;
+let currentStories = [];
+let currentStoryIndex = 0;
+let storyTimer = null;
+let selectedPostId = null;
+let selectedImageBase64 = null;
+let selectedImageFile = null;
+let selectedStoryFile = null;
+let selectedStoryType = null;
+let selectedStoryBg = '#1877f2';
+let selectedFeeling = null;
+let typingTimeout = null;
+
+const FEELINGS = [
+  {emoji:'😊',text:'খুশি'},  {emoji:'😢',text:'দুঃখিত'},  {emoji:'😠',text:'রাগান্বিত'},
+  {emoji:'😍',text:'প্রেমময়'},  {emoji:'😴',text:'ক্লান্ত'},  {emoji:'🤒',text:'অসুস্থ'},
+  {emoji:'🎉',text:'উৎসাহিত'},  {emoji:'😮',text:'অবাক'},  {emoji:'🙏',text:'কৃতজ্ঞ'},
+  {emoji:'💪',text:'শক্তিশালী'},  {emoji:'😎',text:'দারুণ'},  {emoji:'🤔',text:'চিন্তিত'},
+];
+const REACTIONS = ['👍','❤️','😂','😮','😢','😡'];
+
+// ======== AUTH ========
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+auth.onAuthStateChanged(async user => {
+  if (user) {
+    currentUser = user;
+    initApp(user);
+    saveUserToFirestore(user);
+  } else {
+    showAuth();
+  }
+});
+
+async function loginWithGoogle() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try {
+    await auth.signInWithPopup(provider);
+  } catch(e) {
+    showToast('লগইন ব্যর্থ: ' + e.message);
+  }
+}
+
+async function saveUserToFirestore(user) {
+  const ref = db.collection('users').doc(user.uid);
+  const snap = await ref.get();
+  const existing = snap.exists ? snap.data() : {};
+  await ref.set({
+    uid: user.uid,
+    name: existing.name || user.displayName,
+    email: user.email,
+    photo: user.photoURL,
+    bio: existing.bio || '',
+    city: existing.city || '',
+    work: existing.work || '',
+    education: existing.education || '',
+    website: existing.website || '',
+    birthday: existing.birthday || '',
+    friendCount: existing.friendCount || 0,
+    postCount: existing.postCount || 0,
+    lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+    online: true,
+    createdAt: existing.createdAt || firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true });
+  rtdb.ref('online/' + user.uid).set(true);
+  rtdb.ref('online/' + user.uid).onDisconnect().remove();
+}
+
+function logout() {
+  if (currentUser) {
+    rtdb.ref('online/' + currentUser.uid).remove();
+    db.collection('users').doc(currentUser.uid).update({ online: false });
+  }
+  auth.signOut().then(() => {
+    currentUser = null;
+    ['notifPanel','profileDropdown','freqPanel'].forEach(id => {
+      const el = document.getElementById(id); if(el) el.classList.remove('show');
+    });
+    document.getElementById('profilePage').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('navbar').style.display = 'none';
+    const mp = document.getElementById('messagesPage');
+    if(mp) mp.style.display = 'none';
+    document.getElementById('authScreen').style.display = 'flex';
+  });
+}
+
+// ======== UI INIT ========
+function showAuth() {
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('navbar').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('profilePage').style.display = 'none';
+}
+
+function initApp(user) {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('navbar').style.display = 'flex';
+  document.getElementById('mainApp').style.display = 'block';
+  document.getElementById('profilePage').style.display = 'none';
+
+  const photo = user.photoURL || avatar(user.displayName);
+  const name = user.displayName || 'ব্যবহারকারী';
+
+  ['navAvatar','pdAvatar','cpAvatar','modalAvatar','leftAvatar','storyMeAvatar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.src = photo;
+  });
+  document.getElementById('pdName').textContent = name;
+  document.getElementById('pdEmail').textContent = user.email;
+  document.getElementById('cpName').textContent = name.split(' ')[0];
+  document.getElementById('modalName').textContent = name;
+  document.getElementById('leftName').textContent = name;
+
+  loadFeed();
+  loadOnlineFriends();
+  loadNotifications();
+  loadFriendRequests();
+  loadPeopleYouMayKnow();
+  loadBirthdays();
+  setupFeelingPicker();
+}
+
+function showMainApp() {
+  document.getElementById('mainApp').style.display = 'block';
+  document.getElementById('profilePage').style.display = 'none';
+}
+
+// ======== POSTS ========
+let lastPost = null;
+
+async function loadFeed() {
+  const container = document.getElementById('feedContainer');
+  container.innerHTML = '<div class="loader"><div class="spinner"></div>পোস্ট লোড হচ্ছে...</div>';
+  try {
+    const snap = await db.collection('posts').orderBy('createdAt','desc').limit(15).get();
+    container.innerHTML = '';
+    if (snap.empty) {
+      container.innerHTML = '<div class="loader" style="color:var(--text-secondary)">কোনো পোস্ট নেই। প্রথম পোস্টটি করুন! 🎉</div>';
+    } else {
+      snap.forEach(doc => renderPost({ id: doc.id, ...doc.data() }));
+      lastPost = snap.docs[snap.docs.length - 1];
+    }
+  } catch(e) {
+    container.innerHTML = `<div class="loader" style="color:red">পোস্ট লোড করা যায়নি।<br><small>${e.message}</small></div>`;
+  }
+  // Real-time
+  db.collection('posts').orderBy('createdAt','desc').limit(1)
+    .onSnapshot(snap => {
+      snap.docChanges().forEach(change => {
+        if (change.type === 'added') {
+          const data = { id: change.doc.id, ...change.doc.data() };
+          if (!document.getElementById('post-' + data.id)) prependPost(data);
+        }
+      });
+    });
+}
+
+function renderPost(post, prepend = false, container = null) {
+  const c = container || document.getElementById('feedContainer');
+  if (document.getElementById('post-' + post.id)) return;
+  const div = document.createElement('div');
+  div.className = 'post-card';
+  div.id = 'post-' + post.id;
+  const photo = post.authorPhoto || avatar(post.authorName);
+  const timeAgo = post.createdAt ? formatTime(post.createdAt.toDate ? post.createdAt.toDate() : new Date(post.createdAt)) : 'এইমাত্র';
+  const likes = post.likes || 0;
+  const isLiked = post.likedBy && currentUser && post.likedBy[currentUser.uid];
+  const topReaction = getTopReaction(post.reactions || {});
+  const isMine = currentUser && post.authorUid === currentUser.uid;
+
+  div.innerHTML = `
+    <div class="post-header">
+      <img class="post-avatar" src="${photo}" alt="" data-uid="${post.authorUid}" onclick="viewProfile('${post.authorUid}')">
+      <div class="post-meta">
+        <div class="post-author" onclick="viewProfile('${post.authorUid}')"><span class="post-author-name" data-uid="${post.authorUid}">${esc(post.authorName||'ব্যবহারকারী')}</span>${post.feeling ? ` — ${post.feeling}` : ''}</div>
+        <div class="post-time"><i class="fas fa-globe-asia" style="font-size:.7rem"></i> ${timeAgo} ${post.location ? '· 📍 '+esc(post.location) : ''}</div>
+      </div>
+      <div class="post-menu" onclick="togglePostMenu('${post.id}',this)">
+        <i class="fas fa-ellipsis-h"></i>
+        <div class="post-menu-dropdown" id="pmenu-${post.id}">
+          ${isMine ? `<div class="post-menu-item" onclick="deletePost('${post.id}')"><i class="fas fa-trash" style="color:var(--red)"></i> পোস্ট মুছুন</div>` : ''}
+          <div class="post-menu-item" onclick="copyLink('${post.id}')"><i class="fas fa-link"></i> লিঙ্ক কপি</div>
+          ${!isMine ? `<div class="post-menu-item" onclick="reportPost('${post.id}')"><i class="fas fa-flag" style="color:var(--red)"></i> রিপোর্ট করুন</div>` : ''}
+        </div>
+      </div>
+    </div>
+    ${post.text ? `<div class="post-text">${esc(post.text)}</div>` : ''}
+    ${post.imageUrl ? `<img class="post-image" src="${post.imageUrl}" alt="" loading="lazy" onclick="openLightbox(this.src)">` : ''}
+    ${!post.imageUrl && post.text ? renderVideoEmbed(post.text) : ''}
+    <div class="post-stats">
+      <div class="post-stats-likes" onclick="viewReactions('${post.id}')">
+        ${likes > 0 ? `<div class="like-emojis">${topReaction}</div> <span>${likes}</span>` : ''}
+      </div>
+      <div style="display:flex;gap:12px;font-size:.88rem;color:var(--text-secondary)">
+        <span onclick="toggleComments('${post.id}')" style="cursor:pointer">${post.commentCount||0} মন্তব্য</span>
+        <span>${post.shareCount||0} শেয়ার</span>
+      </div>
+    </div>
+    <div class="post-actions-bar">
+      <button class="pa-btn ${isLiked?'liked':''}" id="likeBtn-${post.id}" onclick="likePost('${post.id}',this)" onmouseenter="showReactionPicker('${post.id}')" onmouseleave="hideReactionPickerDelayed('${post.id}')">
+        <div class="reaction-picker" id="rp-${post.id}" onmouseenter="cancelHideReaction('${post.id}')" onmouseleave="hideReactionPicker('${post.id}')">
+          ${REACTIONS.map(r=>`<span class="reaction-emoji" onclick="reactToPost(event,'${post.id}','${r}')">${r}</span>`).join('')}
+        </div>
+        <i class="fa${isLiked?'s':'r'} fa-thumbs-up"></i> লাইক
+      </button>
+      <button class="pa-btn" onclick="toggleComments('${post.id}')"><i class="far fa-comment"></i> মন্তব্য</button>
+      <button class="pa-btn" onclick="openShareModal('${post.id}')"><i class="fas fa-share"></i> শেয়ার</button>
+    </div>
+    <div id="comments-${post.id}" class="post-comments" style="display:none"></div>
+    <div id="cInput-${post.id}" class="comment-input-row" style="display:none">
+      <img src="${currentUser?.photoURL||avatar(currentUser?.displayName)}" class="comment-avatar" alt="">
+      <input class="comment-input" placeholder="মন্তব্য করুন..." onkeydown="if(event.key==='Enter')submitComment('${post.id}',this)">
+      <i class="fas fa-paper-plane comment-send" onclick="submitComment('${post.id}',this.previousElementSibling)"></i>
+    </div>
+  `;
+  if (prepend && c.firstChild) c.insertBefore(div, c.firstChild);
+  else c.appendChild(div);
+}
+
+function prependPost(post) { renderPost(post, true); }
+
+function getTopReaction(reactions) {
+  const counts = {};
+  Object.values(reactions).forEach(r => { counts[r] = (counts[r]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if (!sorted.length) return '<span>👍</span>';
+  return sorted.slice(0,2).map(([r])=>`<span class="like-emoji">${r}</span>`).join('');
+}
+
+// REACTIONS
+let reactionHideTimers = {};
+function showReactionPicker(postId) {
+  clearTimeout(reactionHideTimers[postId]);
+  document.getElementById('rp-'+postId)?.classList.add('show');
+}
+function hideReactionPickerDelayed(postId) {
+  reactionHideTimers[postId] = setTimeout(()=>hideReactionPicker(postId), 500);
+}
+function hideReactionPicker(postId) {
+  document.getElementById('rp-'+postId)?.classList.remove('show');
+}
+function cancelHideReaction(postId) {
+  clearTimeout(reactionHideTimers[postId]);
+}
+
+async function reactToPost(e, postId, emoji) {
+  e.stopPropagation();
+  hideReactionPicker(postId);
+  if (!currentUser) return;
+  const ref = db.collection('posts').doc(postId);
+  const snap = await ref.get();
+  if (!snap.exists) return;
+  const data = snap.data();
+  const likedBy = data.likedBy || {};
+  const reactions = data.reactions || {};
+  const uid = currentUser.uid;
+  if (likedBy[uid]) {
+    delete likedBy[uid];
+    delete reactions[uid];
+    await ref.update({ likes: Math.max((data.likes||0)-1,0), likedBy, reactions });
+  } else {
+    likedBy[uid] = true;
+    reactions[uid] = emoji;
+    await ref.update({ likes: (data.likes||0)+1, likedBy, reactions });
+  }
+  // Update button
+  const btn = document.getElementById('likeBtn-'+postId);
+  if (btn) {
+    const newLiked = !!likedBy[uid];
+    btn.className = 'pa-btn' + (newLiked?' liked':'');
+    const picker = btn.querySelector('.reaction-picker');
+    btn.innerHTML = picker ? picker.outerHTML : '';
+    btn.innerHTML += `<i class="fa${newLiked?'s':'r'} fa-thumbs-up"></i> ${newLiked ? emoji : 'লাইক'}`;
+  }
+}
+
+async function likePost(postId, btn) {
+  await reactToPost({ stopPropagation:()=>{} }, postId, '👍');
+}
+
+// COMMENTS
+function toggleComments(postId) {
+  const c = document.getElementById('comments-'+postId);
+  const ci = document.getElementById('cInput-'+postId);
+  const show = c.style.display==='none';
+  c.style.display = show?'block':'none';
+  ci.style.display = show?'flex':'none';
+  if (show) loadComments(postId);
+}
+
+async function loadComments(postId) {
+  const c = document.getElementById('comments-'+postId);
+  c.innerHTML = '<div style="font-size:.82rem;color:var(--text-secondary);padding:4px">লোড হচ্ছে...</div>';
+  const snap = await db.collection('posts').doc(postId).collection('comments').orderBy('createdAt','asc').limit(20).get();
+  c.innerHTML = '';
+  snap.forEach(doc => {
+    const d = doc.data();
+    const p = d.authorPhoto||avatar(d.authorName);
+    const cid = doc.id;
+    const isMine = currentUser && d.authorUid === currentUser.uid;
+    c.innerHTML += `<div class="comment-item" id="comment-${cid}">
+      <img class="comment-avatar" src="${p}" alt="" onclick="viewProfile('${d.authorUid||''}')">
+      <div style="flex:1">
+        <div class="comment-bubble">
+          <div class="comment-author" onclick="viewProfile('${d.authorUid||''}')">${esc(d.authorName||'ব্যবহারকারী')}</div>
+          <div class="comment-text">${esc(d.text)}</div>
+        </div>
+        <div class="comment-actions">
+          <span class="comment-action-btn" onclick="likeComment('${postId}','${cid}')">লাইক ${d.likes||''}</span>
+          <span class="comment-action-btn">রিপ্লাই</span>
+          ${isMine?`<span class="comment-action-btn" onclick="deleteComment('${postId}','${cid}')" style="color:var(--red)">মুছুন</span>`:''}
+          <span style="margin-left:4px">${d.createdAt?formatTime(d.createdAt.toDate?d.createdAt.toDate():new Date(d.createdAt)):''}</span>
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+async function submitComment(postId, input) {
+  if (!input.value.trim()||!currentUser) return;
+  const text = input.value.trim();
+  input.value = '';
+  await db.collection('posts').doc(postId).collection('comments').add({
+    text, authorName: currentUser.displayName, authorPhoto: currentUser.photoURL,
+    authorUid: currentUser.uid, likes: 0,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await db.collection('posts').doc(postId).update({ commentCount: firebase.firestore.FieldValue.increment(1) });
+  loadComments(postId);
+  // Notification
+  const postSnap = await db.collection('posts').doc(postId).get();
+  if (postSnap.exists && postSnap.data().authorUid !== currentUser.uid) {
+    addNotification(postSnap.data().authorUid, `${currentUser.displayName} আপনার পোস্টে মন্তব্য করেছেন।`, currentUser.photoURL);
+  }
+}
+
+async function likeComment(postId, commentId) {
+  const ref = db.collection('posts').doc(postId).collection('comments').doc(commentId);
+  await ref.update({ likes: firebase.firestore.FieldValue.increment(1) });
+  loadComments(postId);
+}
+
+async function deleteComment(postId, commentId) {
+  if (!confirm('মন্তব্যটি মুছবেন?')) return;
+  await db.collection('posts').doc(postId).collection('comments').doc(commentId).delete();
+  await db.collection('posts').doc(postId).update({ commentCount: firebase.firestore.FieldValue.increment(-1) });
+  loadComments(postId);
+  showToast('মন্তব্য মুছে ফেলা হয়েছে।');
+}
+
+// POST MENU
+function togglePostMenu(postId, el) {
+  document.querySelectorAll('.post-menu-dropdown').forEach(d => {
+    if (d.id !== 'pmenu-'+postId) d.classList.remove('show');
+  });
+  document.getElementById('pmenu-'+postId)?.classList.toggle('show');
+}
+
+async function deletePost(postId) {
+  if (!confirm('পোস্টটি মুছবেন?')) return;
+  await db.collection('posts').doc(postId).delete();
+  document.getElementById('post-'+postId)?.remove();
+  showToast('পোস্ট মুছে ফেলা হয়েছে।');
+}
+
+async function savePost(postId) {
+  if (!currentUser) return;
+  await db.collection('users').doc(currentUser.uid).collection('saved').doc(postId).set({ postId, savedAt: firebase.firestore.FieldValue.serverTimestamp() });
+  showToast('পোস্ট সেভ করা হয়েছে! 🔖');
+}
+
+function copyLink(postId) {
+  navigator.clipboard.writeText(window.location.href + '#post-' + postId).catch(()=>{});
+  showToast('লিঙ্ক কপি করা হয়েছে!');
+}
+
+function reportPost(postId) { showToast('রিপোর্ট পাঠানো হয়েছে।'); }
+function viewReactions(postId) {}
+
+// CREATE POST
+function openPostModal(type) {
+  document.getElementById('postModal').classList.add('show');
+  document.getElementById('postText').focus();
+  if (type==='photo') document.getElementById('postImageInput').click();
+  else if (type==='feeling') openFeelingPicker();
+  else if (type==='checkin') addLocation();
+}
+function closePostModal() {
+  document.getElementById('postModal').classList.remove('show');
+  document.getElementById('postText').value = '';
+  document.getElementById('postImageContainer').style.display = 'none';
+  document.getElementById('postImagePreview').src = '';
+  document.getElementById('feelingDisplay').style.display = 'none';
+  selectedImageBase64 = null; selectedImageFile = null; selectedFeeling = null;
+}
+function removePostImage() {
+  selectedImageBase64 = null; selectedImageFile = null;
+  document.getElementById('postImageContainer').style.display = 'none';
+  document.getElementById('postImageInput').value = '';
+}
+
+function previewImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  selectedImageFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    selectedImageBase64 = e.target.result;
+    document.getElementById('postImagePreview').src = e.target.result;
+    document.getElementById('postImageContainer').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitPost() {
+  const text = document.getElementById('postText').value.trim();
+  if (!text && !selectedImageBase64) { showToast('কিছু লিখুন বা ছবি যোগ করুন।'); return; }
+  if (!currentUser) return;
+  const btn = document.getElementById('postBtn');
+  btn.disabled = true; btn.textContent = 'পোস্ট হচ্ছে...';
+  try {
+    let imageUrl = selectedImageBase64 || null;
+    await db.collection('posts').add({
+      text, imageUrl: imageUrl||null, feeling: selectedFeeling||null,
+      authorUid: currentUser.uid, authorName: currentUser.displayName,
+      authorPhoto: currentUser.photoURL,
+      likes: 0, likedBy: {}, reactions: {}, commentCount: 0, shareCount: 0,
+      audience: document.getElementById('postAudience').value,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await db.collection('users').doc(currentUser.uid).update({ postCount: firebase.firestore.FieldValue.increment(1) });
+    closePostModal();
+    showToast('পোস্ট সফলভাবে শেয়ার হয়েছে! ✅');
+  } catch(e) { showToast('পোস্ট ব্যর্থ: '+e.message); }
+  btn.disabled = false; btn.textContent = 'পোস্ট করুন';
+}
+
+// FEELING
+function setupFeelingPicker() {
+  const list = document.getElementById('feelingList');
+  list.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    FEELINGS.map(f=>`<div onclick="selectFeeling('${f.emoji}','${f.text}')" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--radius);cursor:pointer;transition:.15s" onmouseenter="this.style.background='var(--hover)'" onmouseleave="this.style.background='transparent'">
+      <span style="font-size:1.4rem">${f.emoji}</span>
+      <span style="font-weight:500">${f.text} অনুভব করছি</span>
+    </div>`).join('') + '</div>';
+}
+function openFeelingPicker() {
+  document.getElementById('feelingModal').classList.add('show');
+}
+function selectFeeling(emoji, text) {
+  selectedFeeling = `${emoji} ${text} অনুভব করছি`;
+  document.getElementById('feelingDisplay').textContent = selectedFeeling;
+  document.getElementById('feelingDisplay').style.display = 'block';
+  document.getElementById('feelingModal').classList.remove('show');
+}
+
+// LOCATION
+function addLocation() {
+  if (!navigator.geolocation) { showToast('লোকেশন সমর্থিত নয়।'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    showToast(`📍 লোকেশন যোগ হয়েছে।`);
+  }, ()=>showToast('লোকেশন পাওয়া যায়নি।'));
+}
+
+// SHARE
+function openShareModal(postId) {
+  selectedPostId = postId;
+  document.getElementById('shareModal').classList.add('show');
+}
+async function shareToFeed() {
+  if (!selectedPostId || !currentUser) return;
+  await db.collection('posts').doc(selectedPostId).update({ shareCount: firebase.firestore.FieldValue.increment(1) });
+  document.getElementById('shareModal').classList.remove('show');
+  showToast('পোস্ট শেয়ার করা হয়েছে!');
+}
+function copyPostLink() {
+  copyLink(selectedPostId);
+  document.getElementById('shareModal').classList.remove('show');
+}
+function shareViaMessage() {
+  document.getElementById('shareModal').classList.remove('show');
+  showToast('বার্তায় শেয়ার শীঘ্রই আসছে।');
+}
+
+// STORIES
+
+function closeStoryModal() { document.getElementById('storyModal').classList.remove('show'); }
+
+function openStoryType(type) {
+  selectedStoryType = type;
+  if (type==='photo') document.getElementById('storyImageInput').click();
+  else {
+    document.getElementById('storyTextInput').style.display = 'block';
+    document.getElementById('storyModalFooter').style.display = 'block';
+  }
+}
+function setStoryBg(bg) { selectedStoryBg = bg; }
+
+function previewStory(input) {
+  const file = input.files[0];
+  if (!file) return;
+  selectedStoryFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('storyPreviewImg');
+    img.src = e.target.result; img.style.display = 'block';
+    document.getElementById('storyModalFooter').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+
+// STORY VIEWER
+
+function renderStorySlide() {
+  const story = currentStories[currentStoryIndex];
+  if (!story) { closeStoryViewer(); return; }
+  document.getElementById('storyViewerAvatar').src = story.authorPhoto||avatar(story.authorName);
+  document.getElementById('storyViewerName').textContent = story.authorName||'';
+  document.getElementById('storyViewerTime').textContent = story.createdAt ? formatTime(story.createdAt.toDate?story.createdAt.toDate():new Date(story.createdAt)) : '';
+  const content = document.getElementById('storyViewerContent');
+  if (story.imageUrl) {
+    content.innerHTML = `<img src="${story.imageUrl}" style="max-width:400px;max-height:70vh;border-radius:12px;object-fit:contain;">`;
+  } else {
+    content.innerHTML = `<div class="story-text-content" style="background:${story.background||'#1877f2'};min-height:400px;width:340px;">${esc(story.text||'')}</div>`;
+  }
+  // Progress bars
+  const bars = document.getElementById('storyProgressBars');
+  bars.innerHTML = currentStories.map((_, i) => `
+    <div class="story-progress-bar">
+      <div class="story-progress-fill" id="spf-${i}" style="width:${i<currentStoryIndex?100:i===currentStoryIndex?0:0}%"></div>
+    </div>`).join('');
+  if (currentStoryIndex > 0) {
+    for (let i=0;i<currentStoryIndex;i++) {
+      const f = document.getElementById('spf-'+i);
+      if(f) f.style.width='100%';
+    }
+  }
+  // Mark view
+  db.collection('stories').doc(story.id).update({ views: firebase.firestore.FieldValue.increment(1) }).catch(()=>{});
+}
+
+function startStoryTimer() {
+  clearInterval(storyTimer);
+  const duration = 5000;
+  const fill = document.getElementById('spf-'+currentStoryIndex);
+  if (fill) { fill.style.transition = `width ${duration}ms linear`; fill.style.width = '100%'; }
+  storyTimer = setTimeout(() => nextStory(), duration);
+}
+
+
+
+
+
+// ONLINE FRIENDS
+async function loadOnlineFriends() {
+  const snap = await rtdb.ref('online').once('value');
+  const onlineUids = Object.keys(snap.val()||{});
+  const container = document.getElementById('onlineFriends');
+  container.innerHTML = '';
+  if (!onlineUids.length) { container.innerHTML = '<div style="font-size:.88rem;color:var(--text-secondary);padding:6px 4px">কেউ অনলাইনে নেই</div>'; return; }
+  for (const uid of onlineUids.slice(0,8)) {
+    if (uid===currentUser?.uid) continue;
+    try {
+      const u = await db.collection('users').doc(uid).get();
+      if (!u.exists) continue;
+      const d = u.data();
+      const p = d.photo||avatar(d.name);
+      container.innerHTML += `<div class="friend-item" onclick="openChat('${uid}','${esc(d.name||'')}','${p}')">
+        <div style="position:relative">
+          <img src="${p}" alt="" style="width:36px;height:36px;border-radius:50%">
+          <div class="online-dot" style="position:absolute;bottom:0;right:0"></div>
+        </div>
+        <span class="friend-name">${esc(d.name||'ব্যবহারকারী')}</span>
+      </div>`;
+    } catch(e) {}
+  }
+  if (!container.innerHTML) container.innerHTML = '<div style="font-size:.88rem;color:var(--text-secondary);padding:6px 4px">আপনি ছাড়া কেউ অনলাইনে নেই</div>';
+}
+
+// PEOPLE YOU MAY KNOW
+async function loadPeopleYouMayKnow() {
+  const container = document.getElementById('pymkWidget');
+  container.innerHTML = '';
+  try {
+    const snap = await db.collection('users').limit(6).get();
+    snap.forEach(doc => {
+      if (doc.id === currentUser?.uid) return;
+      const d = doc.data();
+      const p = d.photo||avatar(d.name);
+      container.innerHTML += `<div class="pymk-item">
+        <img src="${p}" alt="" onclick="viewProfile('${doc.id}')" style="cursor:pointer">
+        <div class="pymk-info">
+          <div class="pymk-name" onclick="viewProfile('${doc.id}')">${esc(d.name||'ব্যবহারকারী')}</div>
+          <div class="pymk-mutual">${d.city||'post.com সদস্য'}</div>
+        </div>
+        <button class="btn-add-friend" id="pymk-btn-${doc.id}" onclick="sendFriendRequest('${doc.id}','${esc(d.name||'')}',this)"><i class="fas fa-user-plus"></i> যোগ করুন</button>
+      </div>`;
+    });
+  } catch(e) {}
+}
+
+// FRIEND REQUESTS
+async function loadFriendRequests() {
+  if (!currentUser) return;
+  const snap = await db.collection('friendRequests').where('to','==',currentUser.uid).where('status','==','pending').get();
+  const badge = document.getElementById('freqBadge');
+  if (snap.size > 0) { badge.textContent = snap.size; badge.style.display = 'flex'; }
+  else badge.style.display = 'none';
+  const list = document.getElementById('freqList');
+  list.innerHTML = '';
+  if (snap.empty) { list.innerHTML = '<div style="font-size:.9rem;color:var(--text-secondary);padding:8px">কোনো বন্ধু অনুরোধ নেই।</div>'; return; }
+  snap.forEach(doc => {
+    const d = doc.data();
+    const p = d.fromPhoto||avatar(d.fromName);
+    list.innerHTML += `<div class="pymk-item">
+      <img src="${p}" alt="" onclick="viewProfile('${d.from}')" style="cursor:pointer">
+      <div class="pymk-info">
+        <div class="pymk-name" onclick="viewProfile('${d.from}')">${esc(d.fromName||'')}</div>
+        <div class="pymk-mutual">বন্ধু অনুরোধ পাঠিয়েছেন</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="btn-confirm" onclick="acceptFriendRequest('${doc.id}','${d.from}','${esc(d.fromName||'')}')">গ্রহণ</button>
+        <button class="btn-delete" onclick="rejectFriendRequest('${doc.id}')">প্রত্যাখ্যান</button>
+      </div>
+    </div>`;
+  });
+}
+
+async function sendFriendRequest(toUid, toName, btn) {
+  if (!currentUser) return;
+  // Check existing
+  const existing = await db.collection('friendRequests')
+    .where('from','==',currentUser.uid).where('to','==',toUid).get();
+  if (!existing.empty) { showToast('ইতিমধ্যে অনুরোধ পাঠানো হয়েছে।'); return; }
+  await db.collection('friendRequests').add({
+    from: currentUser.uid, fromName: currentUser.displayName, fromPhoto: currentUser.photoURL,
+    to: toUid, toName: toName, status: 'pending',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  addNotification(toUid, `${currentUser.displayName} বন্ধু অনুরোধ পাঠিয়েছেন।`, currentUser.photoURL);
+  if (btn) { btn.textContent = 'পাঠানো হয়েছে'; btn.classList.add('sent'); btn.disabled = true; }
+  showToast('বন্ধু অনুরোধ পাঠানো হয়েছে! 👋');
+}
+
+async function acceptFriendRequest(reqId, fromUid, fromName) {
+  await db.collection('friendRequests').doc(reqId).update({ status: 'accepted' });
+  // Add to friends list
+  await db.collection('users').doc(currentUser.uid).collection('friends').doc(fromUid).set({ uid: fromUid, name: fromName, since: firebase.firestore.FieldValue.serverTimestamp() });
+  await db.collection('users').doc(fromUid).collection('friends').doc(currentUser.uid).set({ uid: currentUser.uid, name: currentUser.displayName, since: firebase.firestore.FieldValue.serverTimestamp() });
+  await db.collection('users').doc(currentUser.uid).update({ friendCount: firebase.firestore.FieldValue.increment(1) });
+  await db.collection('users').doc(fromUid).update({ friendCount: firebase.firestore.FieldValue.increment(1) });
+  addNotification(fromUid, `${currentUser.displayName} আপনার বন্ধু অনুরোধ গ্রহণ করেছেন।`, currentUser.photoURL);
+  loadFriendRequests();
+  showToast('বন্ধু অনুরোধ গ্রহণ করা হয়েছে! 🎉');
+}
+
+async function rejectFriendRequest(reqId) {
+  await db.collection('friendRequests').doc(reqId).update({ status: 'rejected' });
+  loadFriendRequests();
+  showToast('বন্ধু অনুরোধ প্রত্যাখ্যান করা হয়েছে।');
+}
+
+function toggleFriendReqs() {
+  const p = document.getElementById('freqPanel');
+  const isShowing = p.classList.toggle('show');
+  document.getElementById('notifPanel').classList.remove('show');
+  document.getElementById('profileDropdown').classList.remove('show');
+  document.getElementById('freqBadge').style.display = 'none';
+  if (isShowing) loadFreqPanel();
+}
+
+async function loadFreqPanel() {
+  if (!currentUser) return;
+  const list = document.getElementById('freqList');
+  list.innerHTML = '<div style="padding:12px;color:var(--text-secondary);font-size:.9rem">লোড হচ্ছে...</div>';
+  try {
+    const snap = await db.collection('friendRequests')
+      .where('to','==',currentUser.uid).where('status','==','pending').get();
+    if (snap.empty) {
+      list.innerHTML = '<div style="padding:16px;color:var(--text-secondary);font-size:.9rem;text-align:center"><i class="fas fa-user-friends" style="font-size:1.8rem;opacity:.3;display:block;margin-bottom:8px"></i>কোনো বন্ধু অনুরোধ নেই।</div>';
+      return;
+    }
+    list.innerHTML = '';
+    snap.forEach(doc => {
+      const d = doc.data();
+      const ph = d.fromPhoto || avatar(d.fromName);
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);';
+      div.innerHTML = `
+        <img src="${esc(ph)}" onclick="viewProfile('${d.from}')" style="width:46px;height:46px;border-radius:50%;object-fit:cover;cursor:pointer;flex-shrink:0;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;font-size:.92rem;cursor:pointer;" onclick="viewProfile('${d.from}')">${esc(d.fromName||'')}</div>
+          <div style="font-size:.78rem;color:var(--text-secondary);margin-bottom:6px;">বন্ধু অনুরোধ পাঠিয়েছেন</div>
+          <div style="display:flex;gap:6px;">
+            <button onclick="acceptFriendRequest('${doc.id}','${d.from}','${esc(d.fromName||'')}');this.closest('div').parentElement.parentElement.remove()" 
+              style="flex:1;background:var(--primary);color:#fff;border:none;border-radius:6px;padding:6px;font-size:.82rem;cursor:pointer;font-family:inherit;">গ্রহণ</button>
+            <button onclick="rejectFriendRequest('${doc.id}');this.closest('div').parentElement.parentElement.remove()"
+              style="flex:1;background:var(--bg);color:var(--text);border:none;border-radius:6px;padding:6px;font-size:.82rem;cursor:pointer;font-family:inherit;">মুছুন</button>
+          </div>
+        </div>`;
+      list.appendChild(div);
+    });
+  } catch(e) {
+    list.innerHTML = '<div style="padding:12px;color:red;font-size:.82rem">লোড ব্যর্থ: '+e.message+'</div>';
+  }
+}
+
+// FRIENDS PAGE
+async function loadFriendsPage() {
+  const container = document.getElementById('friendsContent');
+  container.innerHTML = '<div class="loader"><div class="spinner"></div>লোড হচ্ছে...</div>';
+
+  // Friend requests section
+  const reqSnap = await db.collection('friendRequests').where('to','==',currentUser.uid).where('status','==','pending').get();
+  let reqHtml = '';
+  if (!reqSnap.empty) {
+    reqHtml = `<div class="friend-req-card"><div class="freq-header">বন্ধু অনুরোধ (${reqSnap.size})</div><div class="freq-grid">`;
+    reqSnap.forEach(doc => {
+      const d = doc.data();
+      const p = d.fromPhoto||avatar(d.fromName);
+      reqHtml += `<div class="freq-item">
+        <img src="${p}" alt="" onclick="viewProfile('${d.from}')" style="cursor:pointer">
+        <div class="freq-item-info">
+          <div class="freq-item-name">${esc(d.fromName||'')}</div>
+          <div class="freq-btns">
+            <button class="btn-confirm" onclick="acceptFriendRequest('${doc.id}','${d.from}','${esc(d.fromName||'')}')">গ্রহণ</button>
+            <button class="btn-delete" onclick="rejectFriendRequest('${doc.id}')">মুছুন</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    reqHtml += '</div></div>';
+  }
+
+  // People you may know
+  const usersSnap = await db.collection('users').limit(12).get();
+  let pymkHtml = '<div class="friend-req-card"><div class="freq-header">পরিচিত মানুষ</div><div class="freq-grid">';
+  usersSnap.forEach(doc => {
+    if (doc.id === currentUser.uid) return;
+    const d = doc.data();
+    const p = d.photo||avatar(d.name);
+    pymkHtml += `<div class="freq-item">
+      <img src="${p}" alt="" onclick="viewProfile('${doc.id}')" style="cursor:pointer">
+      <div class="freq-item-info">
+        <div class="freq-item-name">${esc(d.name||'ব্যবহারকারী')}</div>
+        <div class="freq-item-mutual">${d.city||'post.com সদস্য'}</div>
+        <div class="freq-btns">
+          <button class="btn-confirm" id="frnd-${doc.id}" onclick="sendFriendRequest('${doc.id}','${esc(d.name||'')}',this)"><i class="fas fa-user-plus"></i> যোগ করুন</button>
+          <button class="btn-delete" onclick="viewProfile('${doc.id}')">প্রোফাইল</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  pymkHtml += '</div></div>';
+
+  container.innerHTML = reqHtml + pymkHtml;
+}
+
+// PROFILE PAGE
+async function viewProfile(uid) {
+  if (!uid) return;
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('messagesPage').style.display = 'none';
+  document.getElementById('profilePage').style.display = 'block';
+  window.scrollTo(0,0);
+  currentProfile = uid;
+
+  const snap = await db.collection('users').doc(uid).get();
+  const d = snap.exists ? snap.data() : {};
+  const photo = d.photo||avatar(d.name);
+  const isMine = uid === currentUser?.uid;
+
+  document.getElementById('profileAvatar').src = photo;
+  document.getElementById('profilePageName').textContent = d.name||'ব্যবহারকারী';
+  document.getElementById('profilePageBio').textContent = d.bio||'বায়ো যোগ করুন...';
+  document.getElementById('profileStats').innerHTML = `
+    <span class="profile-stat"><strong>${d.friendCount||0}</strong> বন্ধু</span>
+    <span class="profile-stat"><strong>${d.postCount||0}</strong> পোস্ট</span>
+  `;
+
+  // Cover photo
+  const coverImg = document.getElementById('profileCoverImg');
+  if (d.coverPhoto) { coverImg.src = d.coverPhoto; coverImg.style.display='block'; document.getElementById('profileCoverPlaceholder').style.display='none'; }
+  else { coverImg.style.display='none'; document.getElementById('profileCoverPlaceholder').style.display='block'; }
+
+  // Actions
+  const actions = document.getElementById('profileActions');
+  if (isMine) {
+    actions.innerHTML = `<button class="btn-edit-profile" onclick="openEditProfile()"><i class="fas fa-edit"></i> প্রোফাইল সম্পাদনা</button>`;
+    document.getElementById('coverEditBtn').style.display = 'flex';
+    document.getElementById('avatarEditBtn').style.display = 'flex';
+  } else {
+    actions.innerHTML = `<button class="btn-message" onclick="openChatWithUser('${uid}','${esc(d.name||'')}','${photo}')"><i class="fas fa-comment-dots"></i> বার্তা পাঠান</button>
+      <button class="btn-edit-profile" id="addFriendBtn-${uid}" onclick="sendFriendRequest('${uid}','${esc(d.name||'')}',this)"><i class="fas fa-user-plus"></i> বন্ধু যোগ করুন</button>`;
+    document.getElementById('coverEditBtn').style.display = 'none';
+    document.getElementById('avatarEditBtn').style.display = 'none';
+  }
+
+  // About
+  const about = document.getElementById('profileAboutContent');
+  about.innerHTML = [
+    d.bio ? `<div class="profile-about-item"><i class="fas fa-quote-left"></i> ${esc(d.bio)}</div>` : '',
+    d.work ? `<div class="profile-about-item"><i class="fas fa-briefcase"></i> ${esc(d.work)}-এ কর্মরত</div>` : '',
+    d.education ? `<div class="profile-about-item"><i class="fas fa-graduation-cap"></i> ${esc(d.education)}</div>` : '',
+    d.city ? `<div class="profile-about-item"><i class="fas fa-map-marker-alt"></i> ${esc(d.city)}-এ বাস করেন</div>` : '',
+    d.website ? `<div class="profile-about-item"><i class="fas fa-globe"></i> <a href="${esc(d.website)}" target="_blank" style="color:var(--primary)">${esc(d.website)}</a></div>` : '',
+    d.birthday ? `<div class="profile-about-item"><i class="fas fa-birthday-cake"></i> ${esc(d.birthday)}</div>` : '',
+    `<div class="profile-about-item"><i class="fas fa-calendar"></i> ${d.createdAt ? formatTime(d.createdAt.toDate?d.createdAt.toDate():new Date(d.createdAt)) : ''} যোগ দিয়েছেন</div>`
+  ].join('');
+
+  // Photos grid
+  const photosGrid = document.getElementById('profilePhotosGrid');
+  const postSnap = await db.collection('posts').where('authorUid','==',uid).orderBy('createdAt','desc').limit(9).get();
+  photosGrid.innerHTML = '';
+  postSnap.forEach(doc => {
+    const pd = doc.data();
+    if (pd.imageUrl) photosGrid.innerHTML += `<div class="profile-photo-thumb" onclick="openLightbox('${pd.imageUrl}')"><img src="${pd.imageUrl}" alt=""></div>`;
+  });
+
+  // Profile feed
+  const pfeed = document.getElementById('profileFeedContainer');
+  pfeed.innerHTML = '';
+  if (isMine) {
+    pfeed.innerHTML += `<div class="create-post" style="margin-bottom:16px">
+      <div class="cp-top"><img src="${photo}" class="cp-avatar" alt=""><button class="cp-input" onclick="openPostModal()">আপনার মনে কী আছে?</button></div>
+    </div>`;
+  }
+  postSnap.forEach(doc => renderPost({ id: doc.id, ...doc.data() }, false, pfeed));
+  if (postSnap.empty) pfeed.innerHTML += '<div class="loader" style="color:var(--text-secondary)">কোনো পোস্ট নেই।</div>';
+}
+
+function switchProfileTab(tab, el) {
+  document.querySelectorAll('.profile-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const uid = currentProfile;
+  const pfeed = document.getElementById('profileFeedContainer');
+  const aboutCard = document.getElementById('profileAboutCard');
+  const photosCard = document.getElementById('profilePhotosCard');
+
+  pfeed.style.display = 'none';
+  if(aboutCard) aboutCard.style.display = 'none';
+  if(photosCard) photosCard.style.display = 'none';
+
+  if(tab === 'posts') {
+    pfeed.style.display = 'block';
+  } else if(tab === 'about') {
+    if(aboutCard) aboutCard.style.display = 'block';
+  } else if(tab === 'photos') {
+    if(photosCard) photosCard.style.display = 'block';
+    loadProfilePhotos(uid);
+  } else if(tab === 'friends') {
+    pfeed.style.display = 'block';
+    loadProfileFriends(uid);
+  }
+}
+
+async function loadProfilePhotos(uid) {
+  const grid = document.getElementById('profilePhotosGrid');
+  if(!grid) return;
+  grid.innerHTML = '<div style="color:var(--text-secondary);font-size:.85rem;padding:8px">লোড হচ্ছে...</div>';
+  try {
+    // No orderBy to avoid composite index requirement
+    const snap = await db.collection('posts').where('uid','==',uid).limit(20).get();
+    grid.innerHTML = '';
+    let count = 0;
+    snap.forEach(doc => {
+      const d = doc.data();
+      if(!d.imageUrl) return;
+      count++;
+      const img = document.createElement('img');
+      img.src = d.imageUrl;
+      img.style.cssText = 'width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:pointer;';
+      img.onclick = () => openLightbox(d.imageUrl);
+      grid.appendChild(img);
+    });
+    if(!count) grid.innerHTML = '<div style="color:var(--text-secondary);font-size:.85rem;padding:8px">কোনো ছবি নেই।</div>';
+  } catch(e) {
+    console.error('Photos load error:', e);
+    grid.innerHTML = '<div style="color:var(--text-secondary);font-size:.8rem;padding:8px">ছবি নেই অথবা লোড ব্যর্থ।</div>';
+  }
+}
+
+async function loadProfileFriends(uid) {
+  const pfeed = document.getElementById('profileFeedContainer');
+  pfeed.innerHTML = '<div class="loader"><div class="spinner"></div>লোড হচ্ছে...</div>';
+  try {
+    const snap = await db.collection('users').doc(uid).collection('friends').limit(20).get();
+    if(snap.empty) { pfeed.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-secondary)"><i class="fas fa-user-friends" style="font-size:2rem;opacity:.3;display:block;margin-bottom:10px;"></i>কোনো বন্ধু নেই।</div>'; return; }
+    pfeed.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:4px;">';
+    for(const doc of snap.docs) {
+      const fuid = doc.data().uid;
+      const uSnap = await db.collection('users').doc(fuid).get();
+      if(!uSnap.exists) continue;
+      const d = uSnap.data();
+      const ph = d.photo 
